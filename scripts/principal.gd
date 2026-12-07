@@ -128,9 +128,29 @@ func _process(delta: float) -> void:
 	# Les ombres suivent le zoom : nettes de près, larges de loin
 	if rig != null:
 		soleil.directional_shadow_max_distance = clampf(rig.distance * 2.2, 60.0, 450.0)
-	if _capture != "" and _temps > 4.0:
+	if _capture != "":
+		_prendre_captures()
+
+
+## Prend une série d'images sous plusieurs angles (vérification automatique sur GitHub)
+var _vues := [[70.0, 0.75, 48.0], [30.0, 2.2, 35.0], [200.0, 4.0, 60.0], [14.0, 0.3, 22.0]]
+var _vue := 0
+var _attente := 4.0
+
+func _prendre_captures() -> void:
+	if _temps < _attente:
+		return
+	if _vue > 0:
 		var image := get_viewport().get_texture().get_image()
-		image.save_png(_capture)
-		print("Capture enregistrée : ", _capture)
+		image.save_png(_capture.replace(".png", "-%d.png" % _vue))
+	if _vue >= _vues.size():
+		print("Captures enregistrées")
 		_capture = ""
 		get_tree().quit()
+		return
+	var v: Array = _vues[_vue]
+	rig.distance = v[0]
+	rig.lacet = v[1]
+	rig.inclinaison = deg_to_rad(v[2])
+	_vue += 1
+	_attente = _temps + 2.5

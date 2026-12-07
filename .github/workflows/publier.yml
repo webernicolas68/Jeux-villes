@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -52,14 +52,16 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
           xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver opengl3 -- --capture=$PWD/capture.png 2>&1 | tail -n 40
 
-      - name: Garder la capture
-        uses: actions/upload-artifact@v4
-        with:
-          name: capture
-          path: |
-            capture*.png
-            lancement.log
-          if-no-files-found: ignore
+      - name: Ranger les captures dans la branche « captures »
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/captures && cp capture*.png lancement.log /tmp/captures/ 2>/dev/null || true
+          cd /tmp/captures
+          git init -q -b captures
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Captures du commit ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" captures
 
       - name: Exporter l'appli web
         run: |
