@@ -142,7 +142,7 @@ func _couleur_sol(y: float, raideur: float, x: float, z: float) -> Color:
 	if y < -0.3:
 		c = Color(0.55, 0.5, 0.38)            # fond de rivière
 	elif y < 0.55:
-		c = Color(0.86, 0.78, 0.55)           # sable des berges
+		c = Color(0.74, 0.66, 0.46)           # sable des berges
 	elif raideur > 0.42:
 		c = Color(0.55, 0.53, 0.5)            # roche
 	elif y > 17.0:
@@ -151,7 +151,7 @@ func _couleur_sol(y: float, raideur: float, x: float, z: float) -> Color:
 		c = Color(0.5, 0.56, 0.38)            # alpages
 	else:
 		var f := _bruit_foret.get_noise_2d(x * 0.25, z * 0.25)
-		c = Color(0.45, 0.68, 0.3).lerp(Color(0.33, 0.56, 0.24), clampf(f + 0.5, 0.0, 1.0))
+		c = Color(0.36, 0.55, 0.22).lerp(Color(0.26, 0.44, 0.18), clampf(f + 0.5, 0.0, 1.0))
 	return Color(clampf(c.r + var_c, 0, 1), clampf(c.g + var_c, 0, 1), clampf(c.b + var_c * 0.5, 0, 1))
 
 
@@ -197,7 +197,7 @@ func _construire_eau() -> void:
 	plan.size = Vector2(N * T + 1200.0, N * T + 1200.0)
 	eau.mesh = plan
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.22, 0.52, 0.72, 0.78)
+	m.albedo_color = Color(0.12, 0.36, 0.55, 0.82)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 0.12
 	m.metallic = 0.15

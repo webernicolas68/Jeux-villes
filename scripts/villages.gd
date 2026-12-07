@@ -205,7 +205,7 @@ func _construire_routes() -> void:
 				continue
 			var c := monde.centre_case(i, j)
 			var sur_eau := monde.case_min(i, j) < 0.3
-			var col := Color(0.66, 0.53, 0.36) if not sur_eau else Color(0.55, 0.38, 0.22)
+			var col := Color(0.6, 0.48, 0.33) if not sur_eau else Color(0.55, 0.38, 0.22)
 			col = col.darkened(alea.randf_range(0.0, 0.05))
 			_rect_route(g, c.x - demi, c.z - demi, c.x + demi, c.z + demi, col)
 			# Bras vers les cases voisines reliées
