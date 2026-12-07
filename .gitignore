@@ -1,0 +1,4 @@
+# Fichiers générés par Godot
+.godot/
+/build/
+*.tmp

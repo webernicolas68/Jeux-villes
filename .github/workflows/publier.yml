@@ -1,0 +1,82 @@
+# Construit le jeu avec Godot, vérifie qu'il démarre sans erreur,
+# prend une capture d'écran, puis publie l'appli web sur GitHub Pages.
+name: Construire et publier
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.5.1"
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Godot et ses modèles d'export
+        run: |
+          cd /tmp
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz -d /tmp/modeles
+          mv /tmp/modeles/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Importer les modèles 3D
+        run: godot --headless --path . --import 2>&1 | tail -n 30
+
+      - name: Lancer le jeu quelques secondes et chercher les erreurs
+        run: |
+          godot --headless --path . --quit-after 400 2>&1 | tee lancement.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" lancement.log; then
+            echo "Le jeu a des erreurs de script"; exit 1
+          fi
+
+      - name: Capture d'écran (rendu logiciel)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver opengl3 -- --capture=$PWD/capture.png 2>&1 | tail -n 40
+
+      - name: Garder la capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: capture
+          path: |
+            capture*.png
+            lancement.log
+          if-no-files-found: ignore
+
+      - name: Exporter l'appli web
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tail -n 30
+          ls -la build/web
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
