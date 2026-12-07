@@ -263,6 +263,18 @@ func _modele_de(b: Dictionary) -> String:
 	return ""
 
 
+var _terre: ArrayMesh
+
+func _terre_labouree() -> ArrayMesh:
+	if _terre == null:
+		var g := Geo.new()
+		g.boite(Vector3(0, -0.5, 0), Vector3(3.9, 0.56, 3.9), Color(0.47, 0.35, 0.23))
+		for k in 6:
+			g.boite(Vector3(-1.6 + k * 0.64, 0.0, 0), Vector3(0.3, 0.08, 3.6), Color(0.56, 0.42, 0.27))
+		_terre = g.fabriquer()
+	return _terre
+
+
 ## Emprise au sol (en mètres) de chaque sorte de bâtiment
 func _emprise_de(sorte: String) -> float:
 	match sorte:
@@ -288,6 +300,11 @@ func _afficher_batiments() -> void:
 		n.position = monde.centre_case(p.x, p.y)
 		n.rotation.y = b["angle"]
 		add_child(n)
+		if b["sorte"] == "champ":
+			# Terre labourée sous les rangs de blé
+			var sol := MeshInstance3D.new()
+			sol.mesh = _terre_labouree()
+			n.add_child(sol)
 		if b["sorte"] == "maison":
 			liste[b["village"]]["habitants"] += [0, 4, 8, 14, 22, 32][b["niveau"]]
 	# Nom et population au-dessus de chaque village

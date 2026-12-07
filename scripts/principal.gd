@@ -50,20 +50,20 @@ func _creer_environnement() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = ciel
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 0.95
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.75, 0.84, 0.92)
-	env.fog_density = 0.0012
-	env.fog_sky_affect = 0.3
+	env.fog_density = 0.00035
+	env.fog_sky_affect = 0.15
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	soleil = DirectionalLight3D.new()
 	soleil.name = "Soleil"
 	soleil.rotation_degrees = Vector3(-48, -35, 0)
-	soleil.light_energy = 1.15
+	soleil.light_energy = 1.0
 	soleil.light_color = Color(1.0, 0.96, 0.88)
 	soleil.shadow_enabled = true
 	soleil.shadow_bias = 0.06

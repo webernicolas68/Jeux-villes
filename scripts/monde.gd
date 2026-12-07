@@ -212,8 +212,9 @@ func _construire_eau() -> void:
 
 func planter_forets() -> void:
 	# Modèles d'arbres du pack Quaternius (CC0) : [maillage, transformation de base]
-	var feuillu := Ressources.maillage_simple(Ressources.NATURE + "resource-tree1.glb", 2.6)
-	var feuillu2 := Ressources.maillage_simple(Ressources.NATURE + "resource-tree2.glb", 2.4)
+	# Feuillus ronds dessinés par le code (les arbres du pack ont une forme d'acacia)
+	var feuillu := [_modele_feuillu(), Transform3D.IDENTITY]
+	var feuillu2 := [_modele_feuillu2(), Transform3D.IDENTITY]
 	var sapin := Ressources.maillage_simple(Ressources.NATURE + "resource-pinetree.glb", 2.2)
 	var buisson := [_modele_buisson(), Transform3D.IDENTITY]
 	var listes := [[], [], [], []]
@@ -269,6 +270,16 @@ func _modele_feuillu() -> ArrayMesh:
 	g.cylindre(Vector3.ZERO, 0.18, 1.3, 5, Color(0.42, 0.3, 0.2))
 	g.boule(Vector3(0, 2.3, 0), Vector3(1.25, 1.2, 1.25), Color(0.36, 0.62, 0.26), 7, 4, r)
 	g.boule(Vector3(0.45, 2.9, 0.2), Vector3(0.75, 0.7, 0.75), Color(0.42, 0.68, 0.3), 6, 3, r)
+	return g.fabriquer()
+
+
+func _modele_feuillu2() -> ArrayMesh:
+	var g := Geo.new()
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	g.cylindre(Vector3.ZERO, 0.2, 1.1, 5, Color(0.4, 0.29, 0.2))
+	g.boule(Vector3(0, 2.0, 0), Vector3(1.4, 1.0, 1.4), Color(0.48, 0.66, 0.27), 7, 4, r)
+	g.boule(Vector3(-0.3, 2.6, -0.2), Vector3(0.9, 0.7, 0.9), Color(0.55, 0.72, 0.3), 6, 3, r)
 	return g.fabriquer()
 
 

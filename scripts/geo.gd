@@ -20,6 +20,8 @@ static func materiau() -> StandardMaterial3D:
 	if _materiau == null:
 		_materiau = StandardMaterial3D.new()
 		_materiau.vertex_color_use_as_albedo = true
+		# Les couleurs écrites dans le code sont des couleurs « écran » (sRGB)
+		_materiau.vertex_color_is_srgb = true
 		_materiau.roughness = 0.95
 		_materiau.metallic_specular = 0.2
 	return _materiau
