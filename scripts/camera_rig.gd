@@ -3,7 +3,7 @@ extends Node3D
 ## Caméra en vue de 3/4, pensée pour la tablette :
 ## - 1 doigt : se déplacer
 ## - 2 doigts : pincer pour zoomer, tourner pour pivoter, glisser vers le haut/bas pour incliner
-## Sur PC : clic gauche glissé = déplacer, clic droit glissé = tourner/incliner, molette = zoom,
+## Sur PC : clic gauche glissé (ou clic molette) = déplacer, clic droit glissé = tourner/incliner, molette = zoom,
 ## touches ZQSD / flèches = déplacer, A/E = tourner, R/F = incliner.
 
 var monde: Monde
@@ -17,6 +17,8 @@ const INCL_MIN := 0.32
 const INCL_MAX := 1.45
 
 var camera: Camera3D
+## Faux quand un outil est actif : 1 doigt (ou le clic gauche) sert alors à l'outil
+var un_doigt_libre := true
 var _doigts := {}                      # index -> position à l'écran
 var _ecart_prec := 0.0
 var _angle_prec := 0.0
@@ -44,7 +46,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		_doigts[event.index] = event.position
 		if _doigts.size() == 1:
-			deplacer(event.relative)
+			if un_doigt_libre:
+				deplacer(event.relative)
 		elif _doigts.size() >= 2:
 			_geste_deux_doigts()
 	elif event is InputEventMouseButton and event.pressed:
@@ -53,7 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distance = clampf(distance * 1.1, DIST_MIN, DIST_MAX)
 	elif event is InputEventMouseMotion:
-		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if (event.button_mask & MOUSE_BUTTON_MASK_LEFT and un_doigt_libre) or event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			deplacer(event.relative)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			lacet -= event.relative.x * 0.006

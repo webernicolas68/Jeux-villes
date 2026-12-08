@@ -125,13 +125,19 @@ func constructible(i: int, j: int) -> bool:
 	return occupation[i * N + j] == 0 and case_min(i, j) > 0.25 and pente(i, j) < 1.6
 
 
-## Aplanit une case (et ses voisines reçoivent les coins partagés)
-func aplanir(i: int, j: int) -> void:
+## Aplanit une case (et ses voisines reçoivent les coins partagés).
+## Renvoie vrai si le relief a changé (il faudra redessiner le sol).
+func aplanir(i: int, j: int) -> bool:
 	var m := (h_coin(i, j) + h_coin(i + 1, j) + h_coin(i, j + 1) + h_coin(i + 1, j + 1)) * 0.25
 	m = maxf(m, 0.4)
+	var change := false
 	for di in 2:
 		for dj in 2:
-			hauteurs[(i + di) * (N + 1) + (j + dj)] = m
+			var k := (i + di) * (N + 1) + (j + dj)
+			if absf(hauteurs[k] - m) > 0.01:
+				change = true
+			hauteurs[k] = m
+	return change
 
 
 # ---------------------------------------------------------------- dessin du sol
