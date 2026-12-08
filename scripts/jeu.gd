@@ -583,7 +583,7 @@ func arrivee(ch: Charrette, l: Dictionary, ici: int, la_bas: int) -> void:
 		v["stock"][g] += ch.chargement[g]
 		livre += ch.chargement[g]
 	if livre > 0.0:
-		var prix := livre * (2.0 + 0.12 * l["chemin"].size())
+		var prix: float = livre * (2.0 + 0.12 * l["chemin"].size())
 		gagner(prix)
 		l["recettes"] += prix
 	ch.chargement = {}

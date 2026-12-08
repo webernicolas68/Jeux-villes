@@ -50,12 +50,12 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
-          xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver opengl3 -- --capture=$PWD/capture.png 2>&1 | tail -n 40
+          xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver opengl3 -- --capture=$PWD/capture.png 2>&1 | tee capture.log | tail -n 40
 
       - name: Ranger les captures dans la branche « captures »
         continue-on-error: true
         run: |
-          mkdir -p /tmp/captures && cp capture*.png lancement.log /tmp/captures/ 2>/dev/null || true
+          mkdir -p /tmp/captures && cp capture*.png lancement.log capture.log /tmp/captures/ 2>/dev/null || true
           cd /tmp/captures
           git init -q -b captures
           git config user.name "github-actions"
