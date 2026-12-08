@@ -24,7 +24,7 @@ const NOMS_NIVEAUX := ["", "Cabane", "Chaumière", "Maison", "Maison bourgeoise"
 ## Bâtiments que le joueur peut construire : coût, production (marchandise, quantité/mois)
 const BATIMENTS := {
 	"champ": {"nom": "Champ de blé", "cout": 60, "produit": "cereales", "qte": 6.0},
-	"bucheron": {"nom": "Bûcheron", "cout": 150, "produit": "bois", "qte": 5.0},
+	"bucheron": {"nom": "Bûcheron", "cout": 150, "produit": "bois", "qte": 6.0},
 	"carriere": {"nom": "Carrière", "cout": 220, "produit": "pierre", "qte": 4.0},
 	"bergerie": {"nom": "Bergerie", "cout": 160, "produit": "laine", "qte": 4.0},
 	"moulin": {"nom": "Moulin", "cout": 300, "produit": "", "qte": 0.0},
@@ -38,6 +38,7 @@ const CHEMINS := [
 	{"nom": "Chemin empierré", "cout": 25, "vitesse": 4.2, "entretien": 0.07, "couleur": Color(0.66, 0.62, 0.55)},
 	{"nom": "Voie pavée", "cout": 60, "vitesse": 5.6, "entretien": 0.12, "couleur": Color(0.55, 0.55, 0.57)},
 ]
+const IMPOT := 0.25                    # écus par habitant et par mois
 const COUT_CHARRETTE := 250
 const ENTRETIEN_CHARRETTE := 6.0
 const DUREE_MOIS := 6.0                # secondes de jeu par mois à vitesse 1
@@ -649,6 +650,9 @@ func _mois_suivant() -> void:
 	mois += 1
 	for k in villages.size():
 		_simuler_village(k)
+	# Impôts : chaque habitant paie un peu chaque mois
+	var impots := population_totale() * IMPOT
+	gagner(impots)
 	# Entretien des chemins et des charrettes
 	var entretien := 0.0
 	for s in routes:
@@ -728,8 +732,10 @@ func _simuler_village(k: int) -> void:
 					message.emit("Une demeure de niveau 5 à %s !" % v["nom"])
 		elif b["niveau"] > 1 and _en_manque(v, b["niveau"]) and alea.randf() < 0.08:
 			changer_niveau(b, b["niveau"] - 1)
-	# Croissance : nouvelle maison quand les maisons sont presque pleines et qu'on mange bien
-	if nourriture >= 0.9 and (maisons.is_empty() or pleines >= maisons.size() * 0.7):
+	# Croissance : nouvelle maison quand les maisons sont presque pleines, qu'on mange bien
+	# et que la production de céréales dépasse la consommation (sinon il faut plus de champs ou une ligne)
+	var excedent: bool = prod.get("cereales", 0.0) + v["stock"]["cereales"] * 0.1 >= conso["cereales"] * 1.05
+	if nourriture >= 0.9 and excedent and (maisons.is_empty() or pleines >= maisons.size() * 0.7):
 		if alea.randf() < 0.55 * bonus:
 			_nouvelle_maison(k)
 
